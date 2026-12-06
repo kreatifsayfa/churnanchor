@@ -58,3 +58,6 @@
 .churnanchor-admin .ca-pro-lead{font-size:14px;color:#1d2327;max-width:680px;margin:0 0 8px}
 .churnanchor-admin .ca-pro-list{list-style:disc;margin:0 0 12px;padding-inline-start:20px;color:#3c434a}
 .churnanchor-admin .ca-pro-list li{margin:0 0 4px}
+.churnanchor-admin .ca-register p{max-width:680px}
+.churnanchor-admin .ca-register-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.churnanchor-admin .ca-register-hide{color:#646970}

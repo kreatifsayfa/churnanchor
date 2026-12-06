@@ -16,6 +16,8 @@ class Admin {
 
 	const SLUG = 'churnanchor';
 
+	const HIDE_REGISTER = 'churnanchor_hide_register';
+
 	/**
 	 * Admin page hook suffix returned by add_submenu_page().
 	 *
@@ -30,6 +32,7 @@ class Admin {
 		add_action( 'admin_menu', array( $this, 'menu' ), 60 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 		add_action( 'admin_post_churnanchor_save_settings', array( $this, 'save' ) );
+		add_action( 'admin_post_churnanchor_hide_register', array( $this, 'hide_register' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( CHURNANCHOR_FILE ), array( $this, 'action_links' ) );
 	}
 
@@ -79,6 +82,50 @@ class Admin {
 			),
 			'https://churnanchor.marul.co/pricing/'
 		);
+	}
+
+	/**
+	 * Optional store registration box: a link to a form on our site. Nothing is sent unless the
+	 * store owner clicks and fills in the form themselves. Each admin can hide it for good.
+	 */
+	private function register_box() {
+		if ( get_user_meta( get_current_user_id(), self::HIDE_REGISTER, true ) ) {
+			return;
+		}
+		$url  = add_query_arg(
+			array(
+				'utm_source'   => 'churnanchor-free',
+				'utm_medium'   => 'plugin',
+				'utm_campaign' => 'register',
+				'utm_content'  => 'dashboard',
+			),
+			'https://churnanchor.marul.co/register/'
+		);
+		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=churnanchor_hide_register' ), 'churnanchor_hide_register' );
+		?>
+		<section class="ca-panel ca-register" aria-labelledby="ca-register-title">
+			<h2 id="ca-register-title"><?php esc_html_e( 'Free setup help', 'churnanchor' ); ?></h2>
+			<p><?php esc_html_e( 'Using ChurnAnchor on a live store? Register it and the developer will help you choose reasons and offers and test the flow on staging.', 'churnanchor' ); ?></p>
+			<p class="ca-register-actions">
+				<a class="button" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Register your store', 'churnanchor' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'churnanchor' ); ?></span></a>
+				<a class="ca-register-hide" href="<?php echo esc_url( $hide ); ?>"><?php esc_html_e( 'Hide this', 'churnanchor' ); ?></a>
+			</p>
+			<p class="ca-muted"><?php esc_html_e( 'The form opens on churnanchor.marul.co. The plugin itself sends nothing.', 'churnanchor' ); ?></p>
+		</section>
+		<?php
+	}
+
+	/**
+	 * Hide the registration box.
+	 */
+	public function hide_register() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'churnanchor' ) );
+		}
+		check_admin_referer( 'churnanchor_hide_register' );
+		update_user_meta( get_current_user_id(), self::HIDE_REGISTER, 1 );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG ) );
+		exit;
 	}
 
 	/**
@@ -343,6 +390,8 @@ class Admin {
 				<?php endif; ?>
 				<?php $this->pro_panel( $stats, $days ); ?>
 			<?php endif; ?>
+
+			<?php $this->register_box(); ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ca-panel ca-settings">
 				<h2><?php esc_html_e( 'Settings', 'churnanchor' ); ?></h2>

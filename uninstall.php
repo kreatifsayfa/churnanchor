@@ -23,6 +23,7 @@ if ( is_array( $churnanchor_settings ) && isset( $churnanchor_settings['delete_d
 	delete_option( 'churnanchor_db_version' );
 	delete_option( 'churnanchor_rewrite_version' );
 }
+delete_metadata( 'user', 0, 'churnanchor_hide_register', '', true ); // A per-admin UI preference only.
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( 'churnanchor_verify_saves' );
 }
