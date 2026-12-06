@@ -4,7 +4,7 @@ Tags: woocommerce subscriptions, cancellation, churn, retention, pause subscript
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ Copy `templates/cancel-flow.php` to `yourtheme/churnanchor/cancel-flow.php`.
 3. The dashboard (sample data): cancellation attempts, saves counted only after a paid renewal, and top reasons.
 
 == Changelog ==
+
+= 0.2.5 =
+* New: the dashboard and the offer settings say what the optional Pro add-on adds, with a link to its page (shown only when Pro is not installed; no requests are made).
 
 = 0.2.4 =
 * New: the reason and comment a customer gives are added as a note on the subscription, and the dashboard lists what customers wrote.

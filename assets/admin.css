@@ -53,3 +53,8 @@
 .churnanchor-admin .ca-comments li:first-child{border-top:0;padding-top:0}
 .churnanchor-admin .ca-comment-text{margin:0 0 4px;font-size:14px;white-space:pre-line}
 .churnanchor-admin .ca-comments .ca-muted{margin:0}
+
+.churnanchor-admin .ca-pro{border-inline-start:4px solid #1f5f4f}
+.churnanchor-admin .ca-pro-lead{font-size:14px;color:#1d2327;max-width:680px;margin:0 0 8px}
+.churnanchor-admin .ca-pro-list{list-style:disc;margin:0 0 12px;padding-inline-start:20px;color:#3c434a}
+.churnanchor-admin .ca-pro-list li{margin:0 0 4px}

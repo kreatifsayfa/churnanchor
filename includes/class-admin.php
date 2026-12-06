@@ -48,7 +48,89 @@ class Admin {
 	 */
 	public function action_links( $links ) {
 		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Dashboard & settings', 'churnanchor' ) . '</a>' );
+		if ( ! self::has_pro() ) {
+			$links[] = '<a href="' . esc_url( self::pro_url( 'plugin_row' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Pro add-on', 'churnanchor' ) . '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'churnanchor' ) . '</span></a>';
+		}
 		return $links;
+	}
+
+	/**
+	 * Whether ChurnAnchor Pro is active.
+	 *
+	 * @return bool
+	 */
+	private static function has_pro() {
+		return defined( 'CHURNANCHOR_PRO_VERSION' );
+	}
+
+	/**
+	 * Link to the Pro page, tagged with where it was clicked. No request is made by the plugin.
+	 *
+	 * @param string $placement Where the link is shown.
+	 * @return string
+	 */
+	private static function pro_url( $placement ) {
+		return add_query_arg(
+			array(
+				'utm_source'   => 'churnanchor-free',
+				'utm_medium'   => 'plugin',
+				'utm_campaign' => 'pro',
+				'utm_content'  => $placement,
+			),
+			'https://churnanchor.marul.co/pricing/'
+		);
+	}
+
+	/**
+	 * "What Pro adds" panel, led by what the store's own data shows. Only on this page, only without Pro.
+	 *
+	 * @param array $stats Dashboard stats.
+	 * @param int   $days  Range in days.
+	 */
+	private function pro_panel( $stats, $days ) {
+		if ( self::has_pro() ) {
+			return;
+		}
+		$expensive = 0;
+		foreach ( $stats['reasons'] as $r ) {
+			if ( 'too_expensive' === $r->reason_key ) {
+				$expensive = (int) $r->n;
+				break;
+			}
+		}
+		$cancelled = (int) $stats['cancelled'];
+		if ( $expensive > 0 ) {
+			$lead = sprintf(
+				/* translators: 1: number of customers, 2: number of days */
+				_n( '%1$s customer said it is too expensive in the last %2$s days.', '%1$s customers said it is too expensive in the last %2$s days.', $expensive, 'churnanchor' ),
+				number_format_i18n( $expensive ),
+				number_format_i18n( $days )
+			);
+			$lead .= ' ' . __( 'Pro can offer them a one-time discount on the next renewal instead of losing them.', 'churnanchor' );
+		} elseif ( $cancelled > 0 ) {
+			$lead = sprintf(
+				/* translators: 1: number of customers, 2: number of days */
+				_n( '%1$s customer cancelled in the last %2$s days.', '%1$s customers cancelled in the last %2$s days.', $cancelled, 'churnanchor' ),
+				number_format_i18n( $cancelled ),
+				number_format_i18n( $days )
+			);
+			$lead .= ' ' . __( 'Pro can send them a win-back email after they leave, with an optional comeback coupon.', 'churnanchor' );
+		} else {
+			$lead = __( 'Pro adds more ways to keep customers who are about to leave.', 'churnanchor' );
+		}
+		?>
+		<section class="ca-panel ca-pro" aria-labelledby="ca-pro-title">
+			<h2 id="ca-pro-title"><?php esc_html_e( 'ChurnAnchor Pro', 'churnanchor' ); ?></h2>
+			<p class="ca-pro-lead"><?php echo esc_html( $lead ); ?></p>
+			<ul class="ca-pro-list">
+				<li><?php esc_html_e( 'One-time renewal discount, a longer pause, and an "ask the store to fix it" option', 'churnanchor' ); ?></li>
+				<li><?php esc_html_e( 'Win-back emails after a cancellation and reminders before renewals', 'churnanchor' ); ?></li>
+				<li><?php esc_html_e( 'Auto-renewal consent recorded at checkout', 'churnanchor' ); ?></li>
+				<li><?php esc_html_e( 'Rules per product category and a report for each offer', 'churnanchor' ); ?></li>
+			</ul>
+			<p><a class="button" href="<?php echo esc_url( self::pro_url( 'dashboard' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See what Pro adds', 'churnanchor' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'churnanchor' ); ?></span></a></p>
+		</section>
+		<?php
 	}
 
 	/**
@@ -259,6 +341,7 @@ class Admin {
 						</ul>
 					</section>
 				<?php endif; ?>
+				<?php $this->pro_panel( $stats, $days ); ?>
 			<?php endif; ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ca-panel ca-settings">
@@ -288,6 +371,12 @@ class Admin {
 								</select>
 							</fieldset>
 							<p class="description"><?php esc_html_e( 'Both move the next payment date; the subscription stays active. Offers only appear when the payment method supports date changes. A customer can accept one offer per paid renewal, and cancelling afterwards still ends access when the paid period ends.', 'churnanchor' ); ?></p>
+							<?php if ( ! self::has_pro() ) : ?>
+								<p class="description">
+									<?php esc_html_e( 'ChurnAnchor Pro adds a one-time renewal discount, a longer pause and an "ask the store to fix it" option.', 'churnanchor' ); ?>
+									<a href="<?php echo esc_url( self::pro_url( 'settings_offers' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'churnanchor' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'churnanchor' ); ?></span></a>
+								</p>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>
